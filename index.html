@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memorun: Hafıza Labirenti</title>
+<meta name="description" content="Labirenti ezberle, hafızandan koş! 200 seviyelik 3D labirent ve hafıza oyunu. Memorize the maze, then run it from memory.">
+<meta property="og:title" content="Memorun: Memory Maze Game">
+<meta property="og:description" content="Memorize the maze, then run it from memory! 200 levels.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#2f8fea">
+<link rel="icon" href="img/simge.png">
+<script>
+  // Set to true on the day the game is public on Google Play: the buttons become links.
+  const PUBLISHED = false;
+  const STORE = 'https://play.google.com/store/apps/details?id=com.memorun.game';
+
+  let lang = null;
+  try { lang = localStorage.getItem('lang'); } catch (e) {}
+  if (lang !== 'tr' && lang !== 'en') lang = (navigator.language || '').toLowerCase().startsWith('tr') ? 'tr' : 'en';
+  document.documentElement.lang = lang;
+</script>
+<style>
+  @font-face { font-family: Fredoka; src: url(Fredoka-Medium-TR.ttf); font-weight: 500; font-display: swap; }
+  @font-face { font-family: Fredoka; src: url(Fredoka-Bold-TR.ttf); font-weight: 700; font-display: swap; }
+  :root { --ink: #1c1440; --gold: #ffc928; --sky: #2f8fea; --deep: #1453b8; }
+  * { box-sizing: border-box; margin: 0; }
+  html[lang=tr] [data-l=en], html[lang=en] [data-l=tr] { display: none !important; }
+  body { font: 500 1.125rem/1.55 Fredoka, system-ui, sans-serif; color: #fff; background: var(--ink); overflow-x: hidden; }
+  img { display: block; max-width: 100%; height: auto; }
+  .wrap { width: min(1120px, 100% - 40px); margin-inline: auto; }
+  h1, h2, h3 { font-weight: 700; line-height: 1.12; text-wrap: balance; }
+  h1, h2 { letter-spacing: .015em; paint-order: stroke fill; -webkit-text-stroke: .17em var(--ink); stroke-linejoin: round; }
+  h1 { font-size: clamp(2.5rem, 5.4vw, 4.1rem); }
+  h2 { font-size: clamp(2rem, 4vw, 3rem); text-align: center; }
+  h1 b { color: var(--gold); }
+
+  .hero { position: relative; overflow: hidden; background: radial-gradient(circle at 50% 45%, #7cc6ff, var(--sky) 60%, #2478d6); }
+  .hero::before { content: ""; position: absolute; inset: -60%; background: repeating-conic-gradient(#ffffff1c 0 7.5deg, transparent 7.5deg 15deg); }
+  .hero > * { position: relative; }
+  .top { display: flex; justify-content: flex-end; padding-top: 18px; }
+  .langs { display: flex; padding: 4px; border-radius: 99px; background: #1c144066; }
+  .langs button { font: inherit; font-size: 1rem; color: #fff; background: none; border: 0; border-radius: 99px; min-height: 44px; padding: 0 18px; cursor: pointer; }
+  html[lang=tr] #tr, html[lang=en] #en { background: #fff; color: var(--ink); }
+  .intro { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center; padding: 24px 0 72px; }
+  .intro p { font-size: 1.3rem; margin: 20px 0 30px; max-width: 30em; text-wrap: pretty; text-shadow: 0 2px 0 #1c144055; }
+
+  .play { display: inline-flex; align-items: center; justify-content: center; min-height: 64px; padding: 10px 34px; border-radius: 20px; font-size: 1.35rem; font-weight: 700; color: var(--ink); text-decoration: none;
+    background: linear-gradient(#ffe169, var(--gold) 55%, #ffb01f); border: 4px solid var(--ink); box-shadow: inset 0 3px 0 #ffffffb0, 0 6px 0 var(--ink); }
+  a.play:hover { filter: brightness(1.06); }
+  a.play:active { transform: translateY(4px); box-shadow: inset 0 3px 0 #ffffffb0, 0 2px 0 var(--ink); }
+  :focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
+
+  section { padding: 76px 0; }
+  .how { background: var(--deep); }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 44px; }
+  .steps img { width: 100%; border-radius: 24px; border: 4px solid var(--ink); }
+  .steps p { margin-top: 16px; text-align: center; text-wrap: balance; }
+
+  .lands { background: linear-gradient(#ffb93d, #f58a1f); }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px; margin-top: 44px; }
+  .land { border-radius: 24px; overflow: hidden; border: 4px solid var(--ink); background: var(--c); }
+  .land img { width: 100%; }
+  .land div { padding: 18px 24px 22px; border-top: 4px solid var(--ink); }
+  .land h3 { font-size: 1.6rem; margin-bottom: 4px; }
+
+  .end { background: radial-gradient(circle at 50% 40%, #2f9a45, #1d7436); text-align: center; }
+  .end p { margin: 18px auto 30px; max-width: 34em; text-wrap: balance; }
+
+  footer { padding: 32px 0; font-size: 1rem; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: center; }
+  footer a { color: #fff; padding: 10px 0; text-underline-offset: 4px; }
+  footer span:first-child { margin-right: auto; }
+
+  @media (max-width: 800px) {
+    .intro { grid-template-columns: 1fr; gap: 16px; text-align: center; padding: 12px 0 56px; }
+    .intro .logo { order: -1; width: min(420px, 100%); margin-inline: auto; }
+    .intro p { margin-inline: auto; font-size: 1.2rem; text-wrap: balance; }
+    section { padding: 56px 0; }
+    .steps { grid-template-columns: 1fr; max-width: 340px; margin-inline: auto; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="top">
+      <div class="langs">
+        <button id="tr" type="button" lang="tr">Türkçe</button>
+        <button id="en" type="button" lang="en">English</button>
+      </div>
+    </div>
+    <div class="intro">
+      <div>
+        <h1 data-l="tr">Haritaya bak. Ezberle. <b>Koş!</b></h1>
+        <h1 data-l="en">Look at the map. Memorize it. <b>Run!</b></h1>
+        <p data-l="tr">Memorun, hafızanı sınayan 3D bir labirent oyunu. Labirenti birkaç saniye yukarıdan görürsün, sonra harita kaybolur. Çıkışı hafızanla bul.</p>
+        <p data-l="en">Memorun is a 3D maze game that puts your memory to work. You see the maze from above for a few seconds, then the map disappears. Find the exit from memory.</p>
+        <span class="play" data-store><span data-l="tr">Çok yakında Google Play'de</span><span data-l="en">Coming soon to Google Play</span></span>
+      </div>
+      <img class="logo" src="img/logo.png" width="1000" height="750" alt="Memorun">
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="how">
+    <div class="wrap">
+      <h2 data-l="tr">Nasıl oynanır?</h2>
+      <h2 data-l="en">How to play</h2>
+      <div class="steps">
+        <div>
+          <img data-l="tr" src="img/ezberle_tr.jpg" width="720" height="1280" loading="lazy" alt="Labirentin yukarıdan görünüşü">
+          <img data-l="en" src="img/ezberle_en.jpg" width="720" height="1280" loading="lazy" alt="The maze seen from above">
+          <p data-l="tr">Yolu, tuzakları ve çıkışı aklına yaz.</p>
+          <p data-l="en">Remember the way, the traps and the exit.</p>
+        </div>
+        <div>
+          <img data-l="tr" src="img/kos_tr.jpg" width="720" height="1280" loading="lazy" alt="Kahraman labirentte koşuyor">
+          <img data-l="en" src="img/kos_en.jpg" width="720" height="1280" loading="lazy" alt="The hero running through the maze">
+          <p data-l="tr">Ne kadar hızlı bitirirsen o kadar çok yıldız.</p>
+          <p data-l="en">The faster you finish, the more stars you earn.</p>
+        </div>
+        <div>
+          <img data-l="tr" src="img/sec_tr.jpg" width="720" height="1280" loading="lazy" alt="Karakter seçme ekranı">
+          <img data-l="en" src="img/sec_en.jpg" width="720" height="1280" loading="lazy" alt="Hero selection screen">
+          <p data-l="tr">Altın topla, 20 maceraperestten birini seç.</p>
+          <p data-l="en">Collect gold and choose from 20 adventurers.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="lands">
+    <div class="wrap">
+      <h2 data-l="tr">200 seviye, 4 bölge</h2>
+      <h2 data-l="en">200 levels, 4 regions</h2>
+      <div class="grid">
+        <div class="land" style="--c:#2c7f35">
+          <img src="img/cayir.jpg" width="720" height="540" loading="lazy" alt="">
+          <div data-l="tr"><h3>Çiçekli Çayır</h3>Yemyeşil çitler arasında ilk adımlar.</div>
+          <div data-l="en"><h3>Flower Meadow</h3>First steps between green hedges.</div>
+        </div>
+        <div class="land" style="--c:#a4551c">
+          <img src="img/col.jpg" width="720" height="540" loading="lazy" alt="">
+          <div data-l="tr"><h3>Çöl Tapınağı</h3>Kumtaşı duvarlar ve daha uzun yollar.</div>
+          <div data-l="en"><h3>Desert Temple</h3>Sandstone walls and longer paths.</div>
+        </div>
+        <div class="land" style="--c:#16748c">
+          <img src="img/kar.jpg" width="720" height="540" loading="lazy" alt="">
+          <div data-l="tr"><h3>Karlı Tepe</h3>Buz duvarlar arasında karlı bir zirve.</div>
+          <div data-l="en"><h3>Snowy Peak</h3>A snow-covered summit with walls of ice.</div>
+        </div>
+        <div class="land" style="--c:#b5321c">
+          <img src="img/lav.jpg" width="720" height="540" loading="lazy" alt="">
+          <div data-l="tr"><h3>Lav Tapınağı</h3>Kızgın lavların arasında en zorlu sınav.</div>
+          <div data-l="en"><h3>Lava Temple</h3>The toughest test amid glowing lava.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="end">
+    <div class="wrap">
+      <h2 data-l="tr">Hafızana güveniyor musun?</h2>
+      <h2 data-l="en">Do you trust your memory?</h2>
+      <p data-l="tr">Android için. İnternetsiz de oynanır; günlük çark ve can yenilenmesi bağlantı ister.</p>
+      <p data-l="en">For Android. Play offline; the daily wheel and life refills need a connection.</p>
+      <span class="play" data-store><span data-l="tr">Çok yakında Google Play'de</span><span data-l="en">Coming soon to Google Play</span></span>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Memorun</span>
+    <a href="https://sites.google.com/view/memorun-privacy"><span data-l="tr">Gizlilik politikası</span><span data-l="en">Privacy policy</span></a>
+    <a href="mailto:badigital.dev@gmail.com">badigital.dev@gmail.com</a>
+  </div>
+</footer>
+
+<script>
+  const root = document.documentElement;
+  function setLang(l) {
+    root.lang = l;
+    document.title = l === 'tr' ? 'Memorun: Hafıza Labirenti' : 'Memorun: Memory Maze Game';
+    for (const b of document.querySelectorAll('.langs button')) b.setAttribute('aria-pressed', b.id === l);
+  }
+  for (const b of document.querySelectorAll('.langs button')) b.onclick = () => {
+    setLang(b.id);
+    try { localStorage.setItem('lang', b.id); } catch (e) {}
+  };
+  setLang(root.lang);
+
+  if (PUBLISHED) for (const s of document.querySelectorAll('[data-store]')) {
+    const a = document.createElement('a');
+    a.className = 'play';
+    a.href = STORE;
+    a.innerHTML = '<span data-l="tr">Google Play\'den indir</span><span data-l="en">Get it on Google Play</span>';
+    s.replaceWith(a);
+  }
+</script>
+</body>
+</html>
