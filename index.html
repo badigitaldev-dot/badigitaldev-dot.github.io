@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Memorun: Hafıza Labirenti</title>
+<title>Memorun: Labirent Hafıza Oyunu</title>
 <meta name="description" content="Labirenti ezberle, hafızandan koş! 200 seviyelik 3D labirent ve hafıza oyunu. Memorize the maze, then run it from memory.">
 <meta property="og:title" content="Memorun: Memory Maze Game">
 <meta property="og:description" content="Memorize the maze, then run it from memory! 200 levels.">
@@ -185,7 +185,7 @@
   const root = document.documentElement;
   function setLang(l) {
     root.lang = l;
-    document.title = l === 'tr' ? 'Memorun: Hafıza Labirenti' : 'Memorun: Memory Maze Game';
+    document.title = l === 'tr' ? 'Memorun: Labirent Hafıza Oyunu' : 'Memorun: Memory Maze Game';
     for (const b of document.querySelectorAll('.langs button')) b.setAttribute('aria-pressed', b.id === l);
   }
   for (const b of document.querySelectorAll('.langs button')) b.onclick = () => {
