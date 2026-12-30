@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Memorun: Labirent Hafıza Oyunu</title>
 <meta name="description" content="Labirenti ezberle, hafızandan koş! 200 seviyelik 3D labirent ve hafıza oyunu. Memorize the maze, then run it from memory.">
-<meta property="og:title" content="Memorun: Memory Maze Game">
+<meta property="og:title" content="Memorun: Memory Maze">
 <meta property="og:description" content="Memorize the maze, then run it from memory! 200 levels.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#2f8fea">
@@ -166,8 +166,8 @@
     <div class="wrap">
       <h2 data-l="tr">Hafızana güveniyor musun?</h2>
       <h2 data-l="en">Do you trust your memory?</h2>
-      <p data-l="tr">Android için. İnternetsiz de oynanır; günlük çark ve can yenilenmesi bağlantı ister.</p>
-      <p data-l="en">For Android. Play offline; the daily wheel and life refills need a connection.</p>
+      <p data-l="tr">Android için. Oynamak için internet bağlantısı gerekir.</p>
+      <p data-l="en">For Android. An internet connection is required to play.</p>
       <span class="play" data-store><span data-l="tr">Çok yakında Google Play'de</span><span data-l="en">Coming soon to Google Play</span></span>
     </div>
   </section>
@@ -185,7 +185,7 @@
   const root = document.documentElement;
   function setLang(l) {
     root.lang = l;
-    document.title = l === 'tr' ? 'Memorun: Labirent Hafıza Oyunu' : 'Memorun: Memory Maze Game';
+    document.title = l === 'tr' ? 'Memorun: Labirent Hafıza Oyunu' : 'Memorun: Memory Maze';
     for (const b of document.querySelectorAll('.langs button')) b.setAttribute('aria-pressed', b.id === l);
   }
   for (const b of document.querySelectorAll('.langs button')) b.onclick = () => {
